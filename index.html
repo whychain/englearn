@@ -92,6 +92,8 @@
   .module-head p{margin:6px 0 0;color:var(--muted);line-height:1.65}
   .goal-tag{display:inline-block;background:var(--amber-soft);color:var(--ink);border-radius:99px;
     padding:5px 12px;font-size:.82rem;font-weight:700;margin-top:10px}
+  .source-tag{display:inline-block;background:var(--teal-soft);color:var(--ink);border-radius:99px;
+    padding:5px 12px;font-size:.82rem;font-weight:700;margin-top:10px;line-height:1.5;max-width:100%}
   textarea{width:100%;border:1.5px solid var(--line);border-radius:14px;background:var(--card2);color:var(--ink);
     padding:14px;line-height:1.6;resize:vertical;min-height:92px;margin-top:12px}
   textarea::placeholder{color:var(--muted)}
@@ -184,7 +186,7 @@
     <div class="hero">
       <p class="kicker">職場英文 · 每天四小步</p>
       <h1>今天，先把一句話說順、寫對。</h1>
-      <p class="sub">專案管理與 ESG 情境的 A2–B1 句子，聽、說、讀、寫各練一小段。做完一項就打勾，不用一次拚完。</p>
+      <p class="sub">專案管理、ESG、電影台詞與英文歌曲的短句（共 46 句），聽、說、讀、寫各練一小段。做完一項就打勾，不用一次拚完。</p>
       <div class="stats">
         <div class="stat"><b id="stat-progress">0 / 4</b><span>今日完成</span></div>
         <div class="stat"><b id="stat-xp">0 XP</b><span>累積經驗值</span></div>
@@ -196,7 +198,7 @@
       </div>
     </div>
     <p class="meta-line">
-      <span class="ver">原型 v0.2 · 2026-12-20</span>
+      <span class="ver">原型 v0.3 · 2026-12-20</span>
       <span>建議用 Chrome 開啟，口說辨識效果最好。</span>
       <span id="storage-note">進度保存在這台裝置的瀏覽器裡。</span>
     </p>
@@ -206,6 +208,7 @@
     <div class="card">
       <h2>今日一句</h2>
       <p class="hint-text">先聽兩遍，再跟著唸出聲。慢速版適合逐字聽清楚。</p>
+      <div><span class="source-tag" id="today-source"></span></div>
       <p class="sentence-big en" id="today-sentence"></p>
       <p class="sentence-zh" id="today-sentence-zh"></p>
       <div class="btn-row">
@@ -228,6 +231,7 @@
     </div>
     <div class="card">
       <span class="counter" id="listen-counter"></span>
+      <div><span class="source-tag" id="listen-source"></span></div>
       <div class="btn-row" style="margin-top:10px">
         <button class="btn primary" id="listen-play" type="button"></button>
         <button class="btn" id="listen-play-slow" type="button"></button>
@@ -255,6 +259,7 @@
     </div>
     <div class="card">
       <span class="counter" id="speak-counter"></span>
+      <div><span class="source-tag" id="speak-source"></span></div>
       <p class="sentence-big en" id="speak-sentence"></p>
       <p class="sentence-zh" id="speak-sentence-zh"></p>
       <div class="chips" id="speak-vocab"></div>
@@ -402,7 +407,57 @@
       vocab:[["updated","更新後的"],["by","在……之前"]] },
     { en:"Let me check the numbers and get back to you.",
       zh:"我確認一下數字，再回覆您。",
-      vocab:[["get back to you","回覆您"]] }
+      vocab:[["get back to you","回覆您"]] },
+    /* v0.3 新增：電影台詞 12 句 */
+    { en:"May the Force be with you.", zh:"願原力與你同在。", cat:"電影台詞", source:"《星際大戰》",
+      vocab:[["force","力量"]] },
+    { en:"I'll be back.", zh:"我會回來的。", cat:"電影台詞", source:"《魔鬼終結者》",
+      vocab:[["back","回來"]] },
+    { en:"Life is like a box of chocolates.", zh:"人生就像一盒巧克力。", cat:"電影台詞", source:"《阿甘正傳》",
+      vocab:[["life","人生"],["box","盒子"]] },
+    { en:"To infinity and beyond!", zh:"飛向宇宙，浩瀚無垠！", cat:"電影台詞", source:"《玩具總動員》",
+      vocab:[["infinity","無限"],["beyond","超越"]] },
+    { en:"Just keep swimming.", zh:"只要一直游下去。", cat:"電影台詞", source:"《海底總動員》",
+      vocab:[["keep","保持"],["swimming","游泳"]] },
+    { en:"Houston, we have a problem.", zh:"休士頓，我們有麻煩了。", cat:"電影台詞", source:"《阿波羅13號》",
+      vocab:[["problem","問題／麻煩"]] },
+    { en:"There's no place like home.", zh:"沒有地方比得上家。", cat:"電影台詞", source:"《綠野仙蹤》",
+      vocab:[["place","地方"],["home","家"]] },
+    { en:"Seize the day.", zh:"把握今天。", cat:"電影台詞", source:"《春風化雨》",
+      vocab:[["seize","抓住"],["day","日子"]] },
+    { en:"Why so serious?", zh:"幹嘛這麼嚴肅？", cat:"電影台詞", source:"《黑暗騎士》",
+      vocab:[["serious","嚴肅的"]] },
+    { en:"Show me the money!", zh:"讓我看到錢！", cat:"電影台詞", source:"《征服情海》",
+      vocab:[["show","給……看"],["money","錢"]] },
+    { en:"You had me at hello.", zh:"你一聲哈囉就打動我了。", cat:"電影台詞", source:"《征服情海》",
+      vocab:[["hello","你好／招呼"]] },
+    { en:"I'm king of the world!", zh:"我是世界之王！", cat:"電影台詞", source:"《鐵達尼號》",
+      vocab:[["king","國王"],["world","世界"]] },
+    /* v0.3 新增：英文歌曲 12 句（只收短句） */
+    { en:"Let it be.", zh:"順其自然吧。", cat:"英文歌曲", source:"The Beatles《Let It Be》",
+      vocab:[["let","讓"]] },
+    { en:"Imagine all the people.", zh:"想像所有的人。", cat:"英文歌曲", source:"John Lennon《Imagine》",
+      vocab:[["imagine","想像"],["people","人們"]] },
+    { en:"We will rock you.", zh:"我們會震撼你。", cat:"英文歌曲", source:"Queen《We Will Rock You》",
+      vocab:[["rock","搖滾／震撼"]] },
+    { en:"We are the champions.", zh:"我們是冠軍。", cat:"英文歌曲", source:"Queen《We Are the Champions》",
+      vocab:[["champions","冠軍們"]] },
+    { en:"Don't stop believin'.", zh:"不要停止相信。", cat:"英文歌曲", source:"Journey《Don't Stop Believin'》",
+      vocab:[["stop","停止"],["believe","相信"]] },
+    { en:"What a wonderful world.", zh:"多麼美好的世界。", cat:"英文歌曲", source:"Louis Armstrong《What a Wonderful World》",
+      vocab:[["wonderful","美好的"],["world","世界"]] },
+    { en:"Stand by me.", zh:"陪在我身邊。", cat:"英文歌曲", source:"Ben E. King《Stand by Me》",
+      vocab:[["stand","站"],["by","在旁邊"]] },
+    { en:"Lean on me.", zh:"依靠我吧。", cat:"英文歌曲", source:"Bill Withers《Lean on Me》",
+      vocab:[["lean","靠"]] },
+    { en:"Count on me.", zh:"你可以依靠我。", cat:"英文歌曲", source:"Bruno Mars《Count on Me》",
+      vocab:[["count on","依靠"]] },
+    { en:"A whole new world.", zh:"一個全新的世界。", cat:"英文歌曲", source:"《阿拉丁》主題曲",
+      vocab:[["whole","整個"],["new","新的"]] },
+    { en:"Let it go.", zh:"放下吧／隨它去吧。", cat:"英文歌曲", source:"《冰雪奇緣》主題曲",
+      vocab:[["let go","放手"]] },
+    { en:"Shake it off.", zh:"甩掉它，別在意。", cat:"英文歌曲", source:"Taylor Swift《Shake It Off》",
+      vocab:[["shake","搖／甩"],["off","掉"]] }
   ];
 
   var EMAIL_TEXT = "Dear team, The motorcycle inspection rate increased by five percent this month. " +
@@ -588,10 +643,12 @@
     taskGrid.appendChild(b);
   });
 
+  function sourceText(s){ return s.cat ? s.cat + " · " + s.source : "職場英文"; }
   var dayIndex = Math.floor(Date.now() / 86400000) % SENTENCES.length;
   var todayIdx = dayIndex;
   function renderToday(){
     var s = SENTENCES[todayIdx];
+    $("today-source").textContent = sourceText(s);
     $("today-sentence").textContent = s.en;
     $("today-sentence-zh").textContent = s.zh;
     var box = $("today-vocab"); box.innerHTML = "";
@@ -614,13 +671,15 @@
 
   /* ---------- 共用：逐字比對 ---------- */
   function normWords(text){
-    return String(text || "").toLowerCase().replace(/[^a-z0-9'\s]/g, " ").split(/\s+/).filter(Boolean);
+    return String(text || "").toLowerCase().replace(/[^a-z0-9'\s]/g, " ").split(/\s+/)
+      .map(function(w){ return w.replace(/^'+|'+$/g, ""); }).filter(Boolean);
   }
 
   /* ---------- 聽 ---------- */
   var listenIdx = dayIndex;
   function renderListen(){
     $("listen-counter").textContent = "第 " + (listenIdx + 1) + " / " + SENTENCES.length + " 句";
+    $("listen-source").textContent = sourceText(SENTENCES[listenIdx]);
     $("listen-input").value = "";
     $("listen-hint").className = "hint-box"; $("listen-hint").innerHTML = "";
     $("listen-answer").className = "answer-box"; $("listen-answer").innerHTML = "";
@@ -681,6 +740,7 @@
   function renderSpeak(){
     var s = SENTENCES[speakIdx];
     $("speak-counter").textContent = "第 " + (speakIdx + 1) + " / " + SENTENCES.length + " 句";
+    $("speak-source").textContent = sourceText(s);
     $("speak-sentence").textContent = s.en;
     $("speak-sentence-zh").textContent = s.zh;
     var box = $("speak-vocab"); box.innerHTML = "";
