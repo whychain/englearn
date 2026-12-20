@@ -1,0 +1,957 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>英文學習網頁版原型</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Source+Serif+4:opsz,wght@8..60,500;8..60,650&display=swap" rel="stylesheet">
+<style>
+  :root{
+    color-scheme: light dark;
+    --bg:#edf2ef; --card:#ffffff; --card2:#f7faf8; --ink:#17312d; --muted:#5d716c;
+    --teal:#073f3a; --teal2:#0b5a52; --teal-soft:#dcebe6; --amber:#e39a2d; --amber-soft:#fbeed3;
+    --line:#d7e1dc; --good:#177245; --good-bg:#dff2e5; --bad:#b42318; --bad-bg:#fde3df;
+    --shadow:0 10px 28px rgba(7,63,58,.10); --radius:18px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#0b1715; --card:#13241f; --card2:#182c26; --ink:#edf4f1; --muted:#a9bcb5;
+      --teal:#0d4a43; --teal2:#11665b; --teal-soft:#1d3a34; --amber:#f0aa3c; --amber-soft:#3a2d16;
+      --line:#29443d; --good:#5fd598; --good-bg:#173b2a; --bad:#ff9a8f; --bad-bg:#47231f;
+      --shadow:0 10px 28px rgba(0,0,0,.28); }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Noto Sans TC",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;
+    padding-bottom:calc(92px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));}
+  button,input,textarea{font:inherit}
+  button{cursor:pointer}
+  button:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+  .wrap{width:min(980px,100%);margin:0 auto;padding:18px 16px 28px}
+  .en{font-family:"Source Serif 4",Georgia,serif}
+  /* Hero */
+  .hero{background:linear-gradient(135deg,var(--teal),var(--teal2));color:#f2f7f4;border-radius:24px;
+    padding:24px 22px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+  .hero::after{content:"";position:absolute;right:-46px;top:-46px;width:170px;height:170px;border-radius:50%;
+    border:26px solid rgba(227,154,45,.28)}
+  .hero .kicker{font-size:.82rem;letter-spacing:.14em;color:#f4c87e;font-weight:700;margin:0 0 8px}
+  .hero h1{margin:0;font-size:clamp(1.55rem,5.4vw,2.3rem);line-height:1.25;font-weight:900;max-width:18em;position:relative;z-index:1}
+  .hero p.sub{margin:10px 0 0;color:#cfe2dc;line-height:1.65;max-width:34em;position:relative;z-index:1}
+  .stats{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;position:relative;z-index:1}
+  .stat{background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:10px 14px;min-width:96px}
+  .stat b{display:block;font-size:1.35rem;line-height:1.15;color:#fff}
+  .stat span{font-size:.8rem;color:#cfe2dc}
+  .progress-row{display:flex;align-items:center;gap:12px;margin-top:16px;position:relative;z-index:1}
+  .bar{flex:1;height:10px;border-radius:99px;background:rgba(255,255,255,.22);overflow:hidden}
+  .bar i{display:block;height:100%;width:0;background:var(--amber);border-radius:99px;transition:width .45s ease}
+  .progress-row span{font-size:.88rem;color:#e7f0ec;white-space:nowrap}
+  .meta-line{display:flex;flex-wrap:wrap;gap:8px 16px;margin:14px 2px 0;color:var(--muted);font-size:.85rem;line-height:1.55}
+  .meta-line .ver{font-weight:700;color:var(--teal2)}
+  @media (prefers-color-scheme: dark){.meta-line .ver{color:var(--amber)}}
+  /* Cards & sections */
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;margin-top:16px}
+  .card h2{margin:0 0 6px;font-size:1.18rem;font-weight:900}
+  .card .hint-text{margin:0;color:var(--muted);line-height:1.65;font-size:.93rem}
+  .sentence-big{font-size:clamp(1.35rem,5vw,1.8rem);line-height:1.45;font-weight:650;margin:14px 0 6px}
+  .sentence-zh{color:var(--muted);line-height:1.65;margin:0}
+  .btn-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+  .btn{border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:12px;
+    padding:11px 16px;min-height:46px;font-weight:700;display:inline-flex;align-items:center;gap:8px}
+  .btn:hover{border-color:var(--teal2)}
+  .btn.primary{background:var(--teal2);border-color:var(--teal2);color:#fff}
+  .btn.amber{background:var(--amber);border-color:var(--amber);color:#2b1d05}
+  .btn:disabled{opacity:.55;cursor:not-allowed}
+  .btn svg{width:18px;height:18px;flex:none}
+  .chips{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}
+  .chip{border:1px solid var(--line);background:var(--teal-soft);color:var(--ink);border-radius:99px;
+    padding:9px 14px;min-height:42px;font-weight:700}
+  .chip small{font-weight:500;color:var(--muted);margin-left:6px}
+  .chip:active{background:var(--amber-soft)}
+  /* Task cards */
+  .tasks{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+  .task{text-align:left;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:18px;color:var(--ink);min-height:132px;display:flex;flex-direction:column;gap:6px}
+  .task .icon{width:42px;height:42px;border-radius:12px;background:var(--teal-soft);color:var(--teal2);
+    display:grid;place-items:center}
+  @media (prefers-color-scheme: dark){.task .icon{color:var(--amber)}}
+  .task .icon svg{width:22px;height:22px}
+  .task b{font-size:1.05rem}
+  .task span{color:var(--muted);font-size:.88rem;line-height:1.55}
+  .task .done-tag{margin-top:auto;font-size:.82rem;font-weight:900;color:var(--good)}
+  .task .todo-tag{margin-top:auto;font-size:.82rem;font-weight:700;color:var(--amber)}
+  .task.is-done{border-color:var(--good)}
+  /* Module common */
+  .view{display:none}
+  .view.active{display:block}
+  .module-head{margin:6px 2px 0}
+  .module-head h2{margin:0;font-size:1.5rem;font-weight:900}
+  .module-head p{margin:6px 0 0;color:var(--muted);line-height:1.65}
+  .goal-tag{display:inline-block;background:var(--amber-soft);color:var(--ink);border-radius:99px;
+    padding:5px 12px;font-size:.82rem;font-weight:700;margin-top:10px}
+  textarea{width:100%;border:1.5px solid var(--line);border-radius:14px;background:var(--card2);color:var(--ink);
+    padding:14px;line-height:1.6;resize:vertical;min-height:92px;margin-top:12px}
+  textarea::placeholder{color:var(--muted)}
+  .feedback{margin-top:14px;border-radius:14px;padding:14px 16px;line-height:1.7;display:none}
+  .feedback.show{display:block}
+  .feedback.good{background:var(--good-bg)}
+  .feedback.bad{background:var(--bad-bg)}
+  .feedback.info{background:var(--teal-soft)}
+  .score-line{font-weight:900;font-size:1.05rem}
+  .word-diff{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+  .w{border-radius:8px;padding:4px 9px;font-weight:700}
+  .w.ok{background:var(--good-bg);color:var(--good)}
+  .w.no{background:var(--bad-bg);color:var(--bad);text-decoration:line-through}
+  .w.miss{background:transparent;border:1.5px dashed var(--bad);color:var(--bad)}
+  .hint-box{display:none;margin-top:12px;background:var(--amber-soft);border-radius:14px;padding:13px 16px;line-height:1.75}
+  .hint-box.show{display:block}
+  .answer-box{display:none;margin-top:12px;background:var(--card2);border:1px dashed var(--line);border-radius:14px;padding:13px 16px;line-height:1.7}
+  .answer-box.show{display:block}
+  .counter{color:var(--muted);font-size:.85rem;font-weight:700}
+  /* Reading */
+  .email{line-height:1.95;font-size:1.06rem;margin-top:12px}
+  .email p{margin:0 0 12px}
+  .kw{border:none;border-bottom:2px solid var(--amber);background:var(--amber-soft);color:var(--ink);
+    border-radius:6px 6px 0 0;padding:2px 5px;margin:0 1px;font:inherit;font-weight:700;min-height:36px}
+  .vocab-card{display:none;margin-top:14px;background:var(--teal-soft);border-radius:14px;padding:14px 16px;line-height:1.7}
+  .vocab-card.show{display:block}
+  .vocab-card b{font-size:1.1rem}
+  .translation{display:none;margin-top:14px;background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:15px 17px;line-height:1.85;color:var(--muted)}
+  .translation.show{display:block}
+  .quiz-q{margin-top:20px;padding-top:18px;border-top:1px solid var(--line)}
+  .quiz-q:first-of-type{border-top:none;padding-top:4px}
+  .quiz-q p{margin:0 0 10px;font-weight:700;line-height:1.6}
+  .options{display:grid;gap:9px}
+  .opt{text-align:left;border:1.5px solid var(--line);background:var(--card2);color:var(--ink);border-radius:12px;
+    padding:12px 15px;min-height:48px;line-height:1.5}
+  .opt.correct{border-color:var(--good);background:var(--good-bg);font-weight:900}
+  .opt.wrong{border-color:var(--bad);background:var(--bad-bg)}
+  .quiz-msg{margin-top:9px;font-size:.92rem;line-height:1.6;display:none}
+  .quiz-msg.show{display:block}
+  /* Writing */
+  .write-q{margin-top:22px;padding-top:20px;border-top:1px solid var(--line)}
+  .write-q:first-of-type{border-top:none;padding-top:4px}
+  .write-q h3{margin:0 0 4px;font-size:1.02rem;line-height:1.6}
+  .write-q .pass-tag{color:var(--good);font-weight:900;font-size:.85rem}
+  .check-list{margin:10px 0 0;padding:0;list-style:none;line-height:1.8}
+  .check-list li::before{content:"○ ";font-weight:900}
+  .check-list li.pass{color:var(--good)} .check-list li.pass::before{content:"✓ "}
+  .check-list li.fail{color:var(--bad)} .check-list li.fail::before{content:"✕ "}
+  .note{margin-top:16px;background:var(--amber-soft);border-radius:14px;padding:14px 16px;line-height:1.75;font-size:.93rem}
+  /* Toast */
+  .toast{position:fixed;left:50%;transform:translate(-50%,16px);bottom:calc(104px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    background:var(--teal);color:#fff;border-radius:99px;padding:12px 20px;font-weight:800;box-shadow:var(--shadow);
+    opacity:0;pointer-events:none;transition:.3s;z-index:60;max-width:calc(100vw - 32px);text-align:center;line-height:1.5}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  /* Bottom nav */
+  .bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:50;background:var(--card);border-top:1px solid var(--line);
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px))}
+  .bottom-nav .inner{width:min(980px,100%);margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}
+  .nav-btn{border:none;background:none;color:var(--muted);padding:9px 2px 8px;min-height:62px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:.82rem;font-weight:700;position:relative}
+  .nav-btn svg{width:23px;height:23px}
+  .nav-btn.active{color:var(--teal2)}
+  @media (prefers-color-scheme: dark){.nav-btn.active{color:var(--amber)}}
+  .nav-btn.active::before{content:"";position:absolute;top:0;left:22%;right:22%;height:3px;border-radius:0 0 4px 4px;background:var(--amber)}
+  .nav-btn .dot{position:absolute;top:7px;right:calc(50% - 19px);width:9px;height:9px;border-radius:50%;background:var(--good);display:none}
+  .nav-btn.done .dot{display:block}
+  .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  @media (max-width:560px){
+    .wrap{padding:14px 13px 24px}
+    .hero{padding:21px 18px;border-radius:20px}
+    .card{padding:17px 15px}
+    .tasks{gap:10px}
+    .task{padding:15px 13px;min-height:124px}
+    .stat{min-width:82px;padding:9px 11px}
+    .btn{padding:11px 13px}
+  }
+  @media (min-width:820px){
+    .tasks{grid-template-columns:repeat(4,1fr)}
+    .task{min-height:158px}
+  }
+  @media (prefers-reduced-motion: reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<noscript><div style="padding:20px;line-height:1.8">這個英文學習原型需要開啟 JavaScript 才能練習聽寫、口說與測驗。請在瀏覽器設定中允許 JavaScript 後重新整理頁面。</div></noscript>
+
+<main class="wrap" id="app">
+  <!-- ============ 今日 ============ -->
+  <section class="view active" id="view-today" aria-label="今日">
+    <div class="hero">
+      <p class="kicker">職場英文 · 每天四小步</p>
+      <h1>今天，先把一句話說順、寫對。</h1>
+      <p class="sub">專案管理與 ESG 情境的 A2–B1 句子，聽、說、讀、寫各練一小段。做完一項就打勾，不用一次拚完。</p>
+      <div class="stats">
+        <div class="stat"><b id="stat-progress">0 / 4</b><span>今日完成</span></div>
+        <div class="stat"><b id="stat-xp">0 XP</b><span>累積經驗值</span></div>
+        <div class="stat"><b id="stat-streak">0 天</b><span>連續學習</span></div>
+      </div>
+      <div class="progress-row">
+        <div class="bar" role="progressbar" aria-label="今日進度" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0" id="progress-bar-wrap"><i id="progress-bar"></i></div>
+        <span id="progress-label">還沒開始，先挑一項吧</span>
+      </div>
+    </div>
+    <p class="meta-line">
+      <span class="ver">原型 v0.2 · 2026-12-20</span>
+      <span>建議用 Chrome 開啟，口說辨識效果最好。</span>
+      <span id="storage-note">進度保存在這台裝置的瀏覽器裡。</span>
+    </p>
+
+    <div class="tasks" id="task-grid"></div>
+
+    <div class="card">
+      <h2>今日一句</h2>
+      <p class="hint-text">先聽兩遍，再跟著唸出聲。慢速版適合逐字聽清楚。</p>
+      <p class="sentence-big en" id="today-sentence"></p>
+      <p class="sentence-zh" id="today-sentence-zh"></p>
+      <div class="btn-row">
+        <button class="btn primary" id="today-play" type="button"></button>
+        <button class="btn" id="today-play-slow" type="button"></button>
+        <button class="btn" id="today-next" type="button">換一句</button>
+      </div>
+      <h2 style="margin-top:22px">今日單字</h2>
+      <p class="hint-text">點單字聽發音。</p>
+      <div class="chips" id="today-vocab"></div>
+    </div>
+  </section>
+
+  <!-- ============ 聽 ============ -->
+  <section class="view" id="view-listen" aria-label="聽力聽寫">
+    <div class="module-head">
+      <h2>聽 · 聽寫</h2>
+      <p>聽句子，把聽到的英文打出來。聽不懂可以放慢速，或先看提示。</p>
+      <span class="goal-tag">拿到 90 分以上，算今日完成（+20 XP）</span>
+    </div>
+    <div class="card">
+      <span class="counter" id="listen-counter"></span>
+      <div class="btn-row" style="margin-top:10px">
+        <button class="btn primary" id="listen-play" type="button"></button>
+        <button class="btn" id="listen-play-slow" type="button"></button>
+        <button class="btn" id="listen-hint-btn" type="button">提示</button>
+      </div>
+      <div class="hint-box" id="listen-hint"></div>
+      <label class="sr-only" for="listen-input">聽寫輸入</label>
+      <textarea id="listen-input" rows="3" placeholder="在這裡打出你聽到的英文句子…" autocomplete="off" autocapitalize="sentences" spellcheck="false"></textarea>
+      <div class="btn-row">
+        <button class="btn amber" id="listen-check" type="button">檢查答案</button>
+        <button class="btn" id="listen-answer-btn" type="button">看答案</button>
+        <button class="btn" id="listen-next" type="button">下一句</button>
+      </div>
+      <div class="answer-box" id="listen-answer"></div>
+      <div class="feedback" id="listen-feedback" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- ============ 說 ============ -->
+  <section class="view" id="view-speak" aria-label="口說跟讀">
+    <div class="module-head">
+      <h2>說 · 跟讀</h2>
+      <p>先聽示範，再按下錄音把整句唸出來，系統會把辨識到的文字和原句比對。</p>
+      <span class="goal-tag">辨識比對 70 分以上，算今日完成（+20 XP）</span>
+    </div>
+    <div class="card">
+      <span class="counter" id="speak-counter"></span>
+      <p class="sentence-big en" id="speak-sentence"></p>
+      <p class="sentence-zh" id="speak-sentence-zh"></p>
+      <div class="chips" id="speak-vocab"></div>
+      <div class="btn-row">
+        <button class="btn primary" id="speak-play" type="button"></button>
+        <button class="btn" id="speak-play-slow" type="button"></button>
+        <button class="btn amber" id="speak-record" type="button"></button>
+        <button class="btn" id="speak-next" type="button">下一句</button>
+      </div>
+      <div class="feedback" id="speak-feedback" aria-live="polite"></div>
+      <div class="note" id="speak-fallback">
+        <b>辨識不能用時，自己評分就好。</b><br>
+        口說辨識在 Chrome 效果最好，也要允許麥克風權限。如果你的瀏覽器不支援辨識、或一直辨識失敗，先聽示範、自己大聲唸，再依感覺選一個——這是自我評分，不是系統打的分數。
+        <div class="btn-row">
+          <button class="btn self-rate" type="button" data-rate="low">還不熟，再練</button>
+          <button class="btn self-rate" type="button" data-rate="mid">大致正確</button>
+          <button class="btn self-rate" type="button" data-rate="high">唸得很順</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 讀 ============ -->
+  <section class="view" id="view-read" aria-label="閱讀理解">
+    <div class="module-head">
+      <h2>讀 · 工作信</h2>
+      <p>讀一封簡短的職場工作信。點有底線的關鍵字看中文意思並聽發音。</p>
+      <span class="goal-tag">三題理解題全對，算今日完成（+20 XP）</span>
+    </div>
+    <div class="card">
+      <h2 class="en" style="font-size:1.25rem">Subject: Monthly inspection update</h2>
+      <div class="email en" id="email-body"></div>
+      <div class="vocab-card" id="vocab-card" aria-live="polite"></div>
+      <div class="btn-row">
+        <button class="btn primary" id="read-play" type="button"></button>
+        <button class="btn" id="read-translation-btn" type="button">看中文翻譯</button>
+      </div>
+      <div class="translation" id="read-translation">
+        主旨：每月檢驗進度更新<br><br>
+        各位同仁好：<br>
+        這個月的機車檢驗率上升了百分之五。我會在星期五下午前寄出更新後的報告。請在下星期二早上的會議之前，先看過這些數據。我們會討論減少老舊機車排放的下一步做法。<br>
+        謝謝大家的支持。<br><br>
+        專案團隊 敬上
+      </div>
+    </div>
+    <div class="card">
+      <h2>理解測驗</h2>
+      <p class="hint-text">答對標綠色；答錯標紅色並顯示正確答案，可以重選。</p>
+      <div id="quiz"></div>
+      <div class="feedback" id="quiz-feedback" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- ============ 寫 ============ -->
+  <section class="view" id="view-write" aria-label="寫作造句">
+    <div class="module-head">
+      <h2>寫 · 造句</h2>
+      <p>依中文情境，用提示單字寫出一句完整的英文。檢查會看關鍵字、句首大寫和句尾標點。</p>
+      <span class="goal-tag">四題通過三題，算今日完成（+20 XP）</span>
+    </div>
+    <div class="card">
+      <div id="write-list"></div>
+      <div class="note">
+        <b>先說清楚：</b>原型版的寫作檢查只能確認關鍵字有沒有用到、句首有沒有大寫、句尾有沒有標點，文法批改能力有限，這不是 AI 批改。真正的 AI 寫作批改（逐句指出文法問題、給改寫建議）是下一步要接的功能。
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<nav class="bottom-nav" aria-label="主要分頁">
+  <div class="inner" id="bottom-nav-inner"></div>
+</nav>
+
+<script>
+(function(){
+  "use strict";
+  /* ---------- 資料：專案管理 × ESG 職場句（A2–B1） ---------- */
+  var SENTENCES = [
+    { en:"I will send the updated report by Friday afternoon.",
+      zh:"我會在星期五下午前寄出更新後的報告。",
+      vocab:[["updated","更新後的"],["report","報告"],["by","在……之前"]] },
+    { en:"Please let me know if you have any questions about the data.",
+      zh:"如果你對數據有任何問題，請告訴我。",
+      vocab:[["let me know","告訴我"],["question","問題"],["data","數據"]] },
+    { en:"We need to reduce emissions from older motorcycles.",
+      zh:"我們需要減少老舊機車的排放。",
+      vocab:[["reduce","減少"],["emissions","排放"],["older","較老舊的"]] },
+    { en:"The inspection rate increased by five percent this month.",
+      zh:"這個月的檢驗率上升了百分之五。",
+      vocab:[["inspection","檢驗"],["rate","比率"],["increased","上升了"]] },
+    { en:"Could we move the meeting to next Tuesday morning?",
+      zh:"我們可以把會議改到下星期二早上嗎？",
+      vocab:[["move","改期／移動"],["meeting","會議"],["next","下一個"]] },
+    { en:"I am responsible for managing the project schedule and budget.",
+      zh:"我負責管理專案時程和預算。",
+      vocab:[["responsible for","負責"],["schedule","時程"],["budget","預算"]] },
+    { en:"Our team will check the inspection stations next week.",
+      zh:"我們的團隊下星期會查核檢驗站。",
+      vocab:[["team","團隊"],["check","查核"],["station","檢驗站"]] },
+    { en:"We should prepare a short summary for the manager.",
+      zh:"我們應該為經理準備一份簡短的摘要。",
+      vocab:[["prepare","準備"],["summary","摘要"],["manager","經理"]] },
+    { en:"This plan can help improve air quality in the city.",
+      zh:"這個計畫可以幫助改善城市的空氣品質。",
+      vocab:[["plan","計畫"],["improve","改善"],["air quality","空氣品質"]] },
+    { en:"Thank you for your support and cooperation.",
+      zh:"謝謝你的支持與合作。",
+      vocab:[["support","支持"],["cooperation","合作"],["thank you","謝謝你"]] },
+    /* v0.2 新增：自我介紹 6 句 */
+    { en:"I have worked on environmental projects for sixteen years.",
+      zh:"我從事環保專案工作已經十六年了。",
+      vocab:[["environmental","環保的"],["project","專案"]] },
+    { en:"I am a project manager for a motorcycle emission control program in Taoyuan.",
+      zh:"我是桃園機車污染管制計畫的計畫經理。",
+      vocab:[["emission","排放"],["control","管制"],["program","計畫"]] },
+    { en:"I lead a team of fifteen people.",
+      zh:"我帶領一個十五人的團隊。",
+      vocab:[["lead","帶領"],["team","團隊"]] },
+    { en:"I write proposals and manage the project budget and schedule.",
+      zh:"我負責撰寫服務建議書，並管理專案預算與時程。",
+      vocab:[["proposal","服務建議書／提案"],["budget","預算"],["schedule","時程"]] },
+    { en:"I use Python and Excel to automate data reports.",
+      zh:"我用 Python 和 Excel 自動化數據報表。",
+      vocab:[["automate","自動化"],["report","報表"]] },
+    { en:"I want to move into ESG and sustainability work.",
+      zh:"我想轉往 ESG 與永續領域發展。",
+      vocab:[["sustainability","永續"],["move into","轉入"]] },
+    /* v0.2 新增：ESG／專案工作 6 句 */
+    { en:"We check motorcycle emissions at inspection stations across the city.",
+      zh:"我們在全市各檢驗站檢查機車排放。",
+      vocab:[["inspection","檢驗"],["station","站點"]] },
+    { en:"Old motorcycles produce more air pollution than new ones.",
+      zh:"老舊機車產生的空氣污染比新車多。",
+      vocab:[["produce","產生"],["air pollution","空氣污染"]] },
+    { en:"We encourage owners to replace old motorcycles with electric ones.",
+      zh:"我們鼓勵車主把老舊機車換成電動機車。",
+      vocab:[["encourage","鼓勵"],["replace","更換"],["electric","電動的"]] },
+    { en:"Clear data helps us make better decisions.",
+      zh:"清楚的數據能幫助我們做更好的決策。",
+      vocab:[["decision","決策"]] },
+    { en:"Please send me the updated report by Friday.",
+      zh:"請在星期五前把更新後的報告寄給我。",
+      vocab:[["updated","更新後的"],["by","在……之前"]] },
+    { en:"Let me check the numbers and get back to you.",
+      zh:"我確認一下數字，再回覆您。",
+      vocab:[["get back to you","回覆您"]] }
+  ];
+
+  var EMAIL_TEXT = "Dear team, The motorcycle inspection rate increased by five percent this month. " +
+    "I will send the updated report by Friday afternoon. Please review the data before our meeting next Tuesday morning. " +
+    "We will discuss the next steps to reduce emissions from older motorcycles. Thank you for your support. Best regards, Project Team.";
+
+  var QUIZ = [
+    { q:"1. What increased this month?（這個月什麼上升了？）",
+      options:["The inspection rate","The project budget","The meeting time"], answer:0 },
+    { q:"2. When will the updated report be sent?（更新後的報告什麼時候寄出？）",
+      options:["Next Tuesday morning","By Friday afternoon","At the end of next month"], answer:1 },
+    { q:"3. What will the team discuss at the meeting?（會議上團隊要討論什麼？）",
+      options:["A new office location","The manager's summary","The next steps to reduce emissions"], answer:2 }
+  ];
+
+  var WRITE_TASKS = [
+    { prompt:"告訴同事：我會在星期五下午前寄出更新後的報告。",
+      hints:["send","report","Friday afternoon","updated"],
+      keywords:["send","report","friday"],
+      reference:"I will send the updated report by Friday afternoon." },
+    { prompt:"詢問同事：我們可以把會議改到下星期二早上嗎？",
+      hints:["could","meeting","Tuesday morning","move"],
+      keywords:["could","meeting","tuesday"],
+      reference:"Could we move the meeting to next Tuesday morning?" },
+    { prompt:"說明你的工作：我負責管理專案時程和預算。",
+      hints:["responsible for","schedule","budget","managing"],
+      keywords:["responsible","schedule","budget"],
+      reference:"I am responsible for managing the project schedule and budget." },
+    { prompt:"說明計畫目標：我們需要減少老舊機車的排放。",
+      hints:["need to","reduce","emissions","motorcycles"],
+      keywords:["reduce","emissions","motorcycles"],
+      reference:"We need to reduce emissions from older motorcycles." }
+  ];
+
+  /* ---------- 圖示 ---------- */
+  var ICONS = {
+    home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></svg>',
+    listen:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="2.5" y="13" width="4.5" height="7" rx="2"/><rect x="17" y="13" width="4.5" height="7" rx="2"/><path d="M19.5 20a3 3 0 0 1-3 2h-3"/></svg>',
+    speak:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0"/><path d="M12 17.5V21"/><path d="M8.5 21h7"/></svg>',
+    read:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6c-1.8-1.6-4.2-2.3-8-2.3v14c3.8 0 6.2.7 8 2.3 1.8-1.6 4.2-2.3 8-2.3v-14c-3.8 0-6.2.7-8 2.3Z"/><path d="M12 6v14"/></svg>',
+    write:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/><path d="M14.5 5.5l3 3"/></svg>',
+    play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5Z"/></svg>',
+    slow:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5"/><path d="M9.5 2.5h5"/></svg>',
+    mic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0"/><path d="M12 17.5V21"/></svg>'
+  };
+  var MODULES = [
+    { id:"today",  label:"今日", icon:"home" },
+    { id:"listen", label:"聽",   icon:"listen", taskTitle:"聽力聽寫", taskDesc:"聽句子打出來，90 分以上過關" },
+    { id:"speak",  label:"說",   icon:"speak",  taskTitle:"口說跟讀", taskDesc:"聽示範、唸出聲，辨識比對原句" },
+    { id:"read",   label:"讀",   icon:"read",   taskTitle:"閱讀理解", taskDesc:"讀一封工作信，答三題理解題" },
+    { id:"write",  label:"寫",   icon:"write",  taskTitle:"寫作造句", taskDesc:"依中文情境寫英文句子" }
+  ];
+
+  function $(id){ return document.getElementById(id); }
+  function esc(s){ return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
+
+  /* ---------- 儲存（防護：不可用時改用記憶體，不崩潰） ---------- */
+  var STORAGE_KEY = "english-prototype-v01";
+  var storageOK = true;
+  var memoryFallback = null;
+  function todayKey(d){
+    d = d || new Date();
+    return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+  }
+  function loadState(){
+    var raw = null;
+    try { raw = window.localStorage.getItem(STORAGE_KEY); }
+    catch(e){ storageOK = false; raw = memoryFallback; }
+    var s = null;
+    try { s = raw ? JSON.parse(raw) : null; } catch(e){ s = null; }
+    if(!s || typeof s !== "object") s = {};
+    if(typeof s.xp !== "number") s.xp = 0;
+    if(typeof s.streak !== "number") s.streak = 0;
+    if(typeof s.lastActive !== "string") s.lastActive = "";
+    if(!s.completed || typeof s.completed !== "object") s.completed = {};
+    if(s.completedDate !== todayKey()){ s.completed = {}; s.completedDate = todayKey(); }
+    return s;
+  }
+  function saveState(){
+    var raw = JSON.stringify(state);
+    try { window.localStorage.setItem(STORAGE_KEY, raw); }
+    catch(e){ storageOK = false; memoryFallback = raw; updateStorageNote(); }
+  }
+  var state = loadState();
+  function updateStorageNote(){
+    if(!storageOK) $("storage-note").textContent = "這個瀏覽器目前不能保存進度，關掉頁面後進度會歸零。";
+  }
+
+  /* ---------- Toast ---------- */
+  var toastTimer = null;
+  function toast(msg){
+    var t = $("toast"); t.textContent = msg; t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 3200);
+  }
+
+  /* ---------- 語音朗讀（防護） ---------- */
+  var ttsOK = ("speechSynthesis" in window) && (typeof window.SpeechSynthesisUtterance === "function");
+  function speak(text, slow){
+    if(!ttsOK){ toast("這個瀏覽器不支援語音朗讀，建議改用 Chrome 開啟。"); return; }
+    try{
+      window.speechSynthesis.cancel();
+      var u = new window.SpeechSynthesisUtterance(text);
+      u.lang = "en-US";
+      u.rate = slow ? 0.62 : 0.95;
+      var voices = window.speechSynthesis.getVoices() || [];
+      for(var i=0;i<voices.length;i++){
+        if(/^en[-_]/i.test(voices[i].lang || "")){ u.voice = voices[i]; break; }
+      }
+      window.speechSynthesis.speak(u);
+    }catch(e){ toast("語音朗讀啟動失敗，請再試一次或改用 Chrome。"); }
+  }
+  if(ttsOK){ try{ window.speechSynthesis.getVoices(); }catch(e){} }
+  function playBtn(el, label, slow){
+    el.innerHTML = (slow ? ICONS.slow : ICONS.play) + "<span>" + label + "</span>";
+  }
+
+  /* ---------- 完成 / XP / 連續天數 ---------- */
+  function completeModule(id, label){
+    if(state.completed[id]) return false;
+    state.completed[id] = true;
+    state.xp += 20;
+    var today = todayKey();
+    if(state.lastActive !== today){
+      var yesterday = todayKey(new Date(Date.now() - 86400000));
+      state.streak = (state.lastActive === yesterday) ? state.streak + 1 : 1;
+      state.lastActive = today;
+    }
+    saveState(); renderProgress();
+    toast(label + "完成，+20 XP！");
+    return true;
+  }
+  function doneCount(){
+    return ["listen","speak","read","write"].filter(function(id){ return state.completed[id]; }).length;
+  }
+  function renderProgress(){
+    var n = doneCount();
+    $("stat-progress").textContent = n + " / 4";
+    $("stat-xp").textContent = state.xp + " XP";
+    $("stat-streak").textContent = state.streak + " 天";
+    $("progress-bar").style.width = (n/4*100) + "%";
+    $("progress-bar-wrap").setAttribute("aria-valuenow", String(n));
+    $("progress-label").textContent =
+      n===0 ? "還沒開始，先挑一項吧" :
+      n===4 ? "四項全完成，今天收工！" :
+      "已完成 " + n + " 項，繼續加油";
+    MODULES.slice(1).forEach(function(m){
+      var card = $("task-" + m.id), nav = $("nav-" + m.id);
+      if(card){
+        card.classList.toggle("is-done", !!state.completed[m.id]);
+        card.querySelector(".tag").textContent = state.completed[m.id] ? "✓ 今日已完成" : "尚未完成 · +20 XP";
+        card.querySelector(".tag").className = "tag " + (state.completed[m.id] ? "done-tag" : "todo-tag");
+      }
+      if(nav) nav.classList.toggle("done", !!state.completed[m.id]);
+    });
+  }
+
+  /* ---------- 導覽 ---------- */
+  var navInner = $("bottom-nav-inner");
+  MODULES.forEach(function(m){
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "nav-btn"; b.id = "nav-" + m.id;
+    b.setAttribute("aria-label", m.label);
+    b.innerHTML = '<span class="dot" aria-hidden="true"></span>' + ICONS[m.icon] + "<span>" + m.label + "</span>";
+    b.addEventListener("click", function(){ showView(m.id); });
+    navInner.appendChild(b);
+  });
+  function showView(id){
+    MODULES.forEach(function(m){
+      $("view-" + m.id).classList.toggle("active", m.id === id);
+      $("nav-" + m.id).classList.toggle("active", m.id === id);
+    });
+    window.scrollTo(0,0);
+  }
+
+  /* ---------- 今日頁 ---------- */
+  var taskGrid = $("task-grid");
+  MODULES.slice(1).forEach(function(m){
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "task"; b.id = "task-" + m.id;
+    b.innerHTML = '<span class="icon">' + ICONS[m.icon] + '</span><b>' + m.taskTitle + '</b><span>' + m.taskDesc + '</span><span class="tag todo-tag"></span>';
+    b.addEventListener("click", function(){ showView(m.id); });
+    taskGrid.appendChild(b);
+  });
+
+  var dayIndex = Math.floor(Date.now() / 86400000) % SENTENCES.length;
+  var todayIdx = dayIndex;
+  function renderToday(){
+    var s = SENTENCES[todayIdx];
+    $("today-sentence").textContent = s.en;
+    $("today-sentence-zh").textContent = s.zh;
+    var box = $("today-vocab"); box.innerHTML = "";
+    s.vocab.forEach(function(v){ box.appendChild(vocabChip(v[0], v[1])); });
+  }
+  function vocabChip(en, zh){
+    var c = document.createElement("button");
+    c.type = "button"; c.className = "chip";
+    c.innerHTML = '<span class="en">' + esc(en) + '</span>' + (zh ? '<small>' + esc(zh) + '</small>' : '');
+    c.setAttribute("aria-label", "唸出 " + en + (zh ? "，" + zh : ""));
+    c.addEventListener("click", function(){ speak(en, false); });
+    return c;
+  }
+  playBtn($("today-play"), "播放發音", false);
+  playBtn($("today-play-slow"), "慢速播放", true);
+  $("today-play").addEventListener("click", function(){ speak(SENTENCES[todayIdx].en, false); });
+  $("today-play-slow").addEventListener("click", function(){ speak(SENTENCES[todayIdx].en, true); });
+  $("today-next").addEventListener("click", function(){ todayIdx = (todayIdx + 1) % SENTENCES.length; renderToday(); });
+  renderToday();
+
+  /* ---------- 共用：逐字比對 ---------- */
+  function normWords(text){
+    return String(text || "").toLowerCase().replace(/[^a-z0-9'\s]/g, " ").split(/\s+/).filter(Boolean);
+  }
+
+  /* ---------- 聽 ---------- */
+  var listenIdx = dayIndex;
+  function renderListen(){
+    $("listen-counter").textContent = "第 " + (listenIdx + 1) + " / " + SENTENCES.length + " 句";
+    $("listen-input").value = "";
+    $("listen-hint").className = "hint-box"; $("listen-hint").innerHTML = "";
+    $("listen-answer").className = "answer-box"; $("listen-answer").innerHTML = "";
+    $("listen-feedback").className = "feedback"; $("listen-feedback").innerHTML = "";
+  }
+  playBtn($("listen-play"), "播放句子", false);
+  playBtn($("listen-play-slow"), "慢速播放", true);
+  $("listen-play").addEventListener("click", function(){ speak(SENTENCES[listenIdx].en, false); });
+  $("listen-play-slow").addEventListener("click", function(){ speak(SENTENCES[listenIdx].en, true); });
+  $("listen-hint-btn").addEventListener("click", function(){
+    var s = SENTENCES[listenIdx], words = normWords(s.en);
+    var box = $("listen-hint");
+    box.innerHTML = "這句共有 <b>" + words.length + " 個單字</b>，開頭是 <b class='en'>" + esc(words[0]) + "</b>。<br>中文意思：" + esc(s.zh);
+    box.classList.toggle("show");
+  });
+  $("listen-answer-btn").addEventListener("click", function(){
+    var s = SENTENCES[listenIdx], box = $("listen-answer");
+    box.innerHTML = "<span class='en'><b>" + esc(s.en) + "</b></span><br>" + esc(s.zh);
+    box.classList.toggle("show");
+  });
+  $("listen-next").addEventListener("click", function(){
+    listenIdx = (listenIdx + 1) % SENTENCES.length; renderListen();
+  });
+  $("listen-check").addEventListener("click", function(){
+    var s = SENTENCES[listenIdx];
+    var expected = normWords(s.en);
+    var got = normWords($("listen-input").value);
+    var fb = $("listen-feedback");
+    if(!got.length){
+      fb.className = "feedback show info";
+      fb.innerHTML = "還沒輸入喔。先按「播放句子」聽一遍，再把聽到的打出來。";
+      return;
+    }
+    var correct = 0, chips = "";
+    var len = Math.max(expected.length, got.length);
+    for(var i=0;i<len;i++){
+      if(i < got.length && i < expected.length && got[i] === expected[i]){
+        correct++; chips += '<span class="w ok en">' + esc(got[i]) + '</span>';
+      } else if(i < got.length){
+        chips += '<span class="w no en">' + esc(got[i]) + '</span>';
+      } else {
+        chips += '<span class="w miss en">' + esc(expected[i]) + '</span>';
+      }
+    }
+    var score = Math.round(correct / len * 100);
+    var passed = score >= 90;
+    fb.className = "feedback show " + (passed ? "good" : "bad");
+    fb.innerHTML = '<span class="score-line">' + score + ' 分</span>　' +
+      (passed ? "聽得很準，這句過關！" : "還差一點，紅色是打錯的字，虛線框是漏掉的字。再聽一次慢速版試試。") +
+      '<div class="word-diff">' + chips + '</div>' +
+      '<div style="margin-top:10px">原句：<span class="en"><b>' + esc(s.en) + '</b></span><br>' + esc(s.zh) + '</div>';
+    if(passed) completeModule("listen", "聽力聽寫");
+  });
+  renderListen();
+
+  /* ---------- 說 ---------- */
+  var speakIdx = dayIndex;
+  function renderSpeak(){
+    var s = SENTENCES[speakIdx];
+    $("speak-counter").textContent = "第 " + (speakIdx + 1) + " / " + SENTENCES.length + " 句";
+    $("speak-sentence").textContent = s.en;
+    $("speak-sentence-zh").textContent = s.zh;
+    var box = $("speak-vocab"); box.innerHTML = "";
+    s.vocab.forEach(function(v){ box.appendChild(vocabChip(v[0], v[1])); });
+    $("speak-feedback").className = "feedback"; $("speak-feedback").innerHTML = "";
+  }
+  playBtn($("speak-play"), "聽示範", false);
+  playBtn($("speak-play-slow"), "慢速示範", true);
+  $("speak-record").innerHTML = ICONS.mic + "<span>開始錄音跟讀</span>";
+  $("speak-play").addEventListener("click", function(){ speak(SENTENCES[speakIdx].en, false); });
+  $("speak-play-slow").addEventListener("click", function(){ speak(SENTENCES[speakIdx].en, true); });
+  $("speak-next").addEventListener("click", function(){
+    speakIdx = (speakIdx + 1) % SENTENCES.length; renderSpeak();
+  });
+
+  var Recognition = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+  var recognizing = false;
+  function speakFeedback(cls, html){
+    var fb = $("speak-feedback");
+    fb.className = "feedback show " + cls;
+    fb.innerHTML = html;
+  }
+  function scoreSpoken(transcript){
+    var s = SENTENCES[speakIdx];
+    var expected = normWords(s.en);
+    var got = normWords(transcript);
+    var pool = got.slice(), matched = 0, chips = "";
+    expected.forEach(function(w){
+      var at = pool.indexOf(w);
+      if(at >= 0){ pool.splice(at,1); matched++; chips += '<span class="w ok en">' + esc(w) + '</span>'; }
+      else chips += '<span class="w miss en">' + esc(w) + '</span>';
+    });
+    var score = Math.round(matched / expected.length * 100);
+    var passed = score >= 70;
+    speakFeedback(passed ? "good" : "bad",
+      '<span class="score-line">比對 ' + score + ' 分</span>　' +
+      (passed ? "唸得不錯，這句過關！" : "有些字沒被辨識到，虛線框是沒對上的字。先聽慢速示範，再唸一次。") +
+      '<div style="margin-top:8px">系統聽到的是：<span class="en">“' + esc(transcript) + '”</span></div>' +
+      '<div class="word-diff">' + chips + '</div>');
+    if(passed) completeModule("speak", "口說跟讀");
+  }
+  $("speak-record").addEventListener("click", function(){
+    if(recognizing) return;
+    if(!Recognition){
+      speakFeedback("info",
+        "<b>這個瀏覽器不支援口說辨識。</b><br>建議改用 Chrome 開啟這一頁，辨識效果最好。現在也可以先聽示範、自己大聲唸，再用下方按鈕自我評分。");
+      return;
+    }
+    var rec;
+    try{ rec = new Recognition(); }
+    catch(e){
+      speakFeedback("info", "<b>口說辨識啟動失敗。</b><br>請改用 Chrome 開啟，或先用下方按鈕自我評分。");
+      return;
+    }
+    rec.lang = "en-US"; rec.interimResults = false; rec.maxAlternatives = 1;
+    var btn = $("speak-record");
+    recognizing = true; btn.disabled = true;
+    btn.innerHTML = ICONS.mic + "<span>聆聽中，請唸出整句…</span>";
+    speakFeedback("info", "正在聆聽，請把整句英文唸出來。");
+    var finished = false;
+    function reset(){
+      recognizing = false; btn.disabled = false;
+      btn.innerHTML = ICONS.mic + "<span>開始錄音跟讀</span>";
+    }
+    rec.onresult = function(ev){
+      finished = true; reset();
+      var transcript = "";
+      try{ transcript = ev.results[0][0].transcript || ""; }catch(e){}
+      if(transcript.trim()) scoreSpoken(transcript.trim());
+      else speakFeedback("info", "<b>沒有辨識到聲音。</b><br>請靠近麥克風、確認已允許麥克風權限，再試一次；或用下方按鈕自我評分。");
+    };
+    rec.onerror = function(ev){
+      finished = true; reset();
+      var err = (ev && ev.error) || "";
+      var msg = "<b>辨識失敗。</b><br>";
+      if(err === "not-allowed" || err === "service-not-allowed")
+        msg += "麥克風權限被拒絕了。請在瀏覽器網址列旁允許麥克風，再試一次。";
+      else if(err === "no-speech")
+        msg += "沒有聽到聲音。請靠近麥克風，大聲唸出整句再試一次。";
+      else if(err === "audio-capture")
+        msg += "找不到可用的麥克風，請檢查裝置的麥克風設定。";
+      else if(err === "network")
+        msg += "辨識需要網路連線，請確認網路後再試一次。";
+      else
+        msg += "建議改用 Chrome 開啟這一頁，口說辨識效果最好。";
+      msg += "<br>也可以先聽示範、自己唸，再用下方按鈕自我評分。";
+      speakFeedback("info", msg);
+    };
+    rec.onend = function(){ if(!finished) reset(); };
+    try{ rec.start(); }
+    catch(e){
+      reset();
+      speakFeedback("info", "<b>口說辨識啟動失敗。</b><br>請改用 Chrome 開啟，或先用下方按鈕自我評分。");
+    }
+  });
+  Array.prototype.forEach.call(document.querySelectorAll(".self-rate"), function(btn){
+    btn.addEventListener("click", function(){
+      var rate = btn.getAttribute("data-rate");
+      if(rate === "low"){
+        speakFeedback("info", "自我評分：<b>還不熟</b>。先聽慢速示範，跟著唸三遍，再回來評一次。");
+      } else {
+        speakFeedback("good", "自我評分：<b>" + (rate === "mid" ? "大致正確" : "唸得很順") + "</b>。這是你自己的評分，系統沒有另外打分。");
+        completeModule("speak", "口說跟讀");
+      }
+    });
+  });
+  renderSpeak();
+
+  /* ---------- 讀 ---------- */
+  var KEYWORDS = [
+    ["inspection rate","檢驗率"],["increased","上升了"],["updated report","更新後的報告"],
+    ["review","檢視／先看過"],["data","數據"],["discuss","討論"],["next steps","下一步做法"],
+    ["reduce emissions","減少排放"],["support","支持"]
+  ];
+  (function buildEmail(){
+    var paragraphs = [
+      "Dear team,",
+      "The motorcycle {{inspection rate}} {{increased}} by five percent this month. I will send the {{updated report}} by Friday afternoon.",
+      "Please {{review}} the {{data}} before our meeting next Tuesday morning. We will {{discuss}} the {{next steps}} to {{reduce emissions}} from older motorcycles.",
+      "Thank you for your {{support}}.",
+      "Best regards,<br>Project Team"
+    ];
+    var dict = {};
+    KEYWORDS.forEach(function(k){ dict[k[0]] = k[1]; });
+    $("email-body").innerHTML = paragraphs.map(function(p){
+      var html = p.replace(/\{\{([^}]+)\}\}/g, function(_, word){
+        return '<button type="button" class="kw" data-word="' + esc(word) + '" data-zh="' + esc(dict[word] || "") + '">' + esc(word) + '</button>';
+      });
+      return "<p>" + html + "</p>";
+    }).join("");
+    Array.prototype.forEach.call($("email-body").querySelectorAll(".kw"), function(btn){
+      btn.addEventListener("click", function(){
+        var word = btn.getAttribute("data-word"), zh = btn.getAttribute("data-zh");
+        var card = $("vocab-card");
+        card.innerHTML = '<b class="en">' + esc(word) + '</b>　' + esc(zh);
+        card.classList.add("show");
+        speak(word, false);
+      });
+    });
+  })();
+  playBtn($("read-play"), "朗讀全文", false);
+  $("read-play").addEventListener("click", function(){ speak(EMAIL_TEXT, false); });
+  $("read-translation-btn").addEventListener("click", function(){
+    var box = $("read-translation");
+    var show = !box.classList.contains("show");
+    box.classList.toggle("show", show);
+    this.textContent = show ? "隱藏中文翻譯" : "看中文翻譯";
+  });
+
+  var quizState = QUIZ.map(function(){ return false; });
+  (function buildQuiz(){
+    var wrap = $("quiz");
+    QUIZ.forEach(function(item, qi){
+      var block = document.createElement("div");
+      block.className = "quiz-q";
+      var p = document.createElement("p");
+      p.innerHTML = '<span class="en">' + esc(item.q) + '</span>';
+      block.appendChild(p);
+      var opts = document.createElement("div"); opts.className = "options";
+      var msg = document.createElement("div"); msg.className = "quiz-msg"; msg.setAttribute("aria-live","polite");
+      item.options.forEach(function(opt, oi){
+        var b = document.createElement("button");
+        b.type = "button"; b.className = "opt en"; b.textContent = opt;
+        b.addEventListener("click", function(){
+          Array.prototype.forEach.call(opts.children, function(c){ c.classList.remove("correct","wrong"); });
+          if(oi === item.answer){
+            b.classList.add("correct"); quizState[qi] = true;
+            msg.className = "quiz-msg show"; msg.style.color = "var(--good)";
+            msg.textContent = "✓ 答對了！";
+          } else {
+            b.classList.add("wrong");
+            opts.children[item.answer].classList.add("correct");
+            quizState[qi] = false;
+            msg.className = "quiz-msg show"; msg.style.color = "var(--bad)";
+            msg.innerHTML = "✕ 不對。正確答案是：<b class='en'>" + esc(item.options[item.answer]) + "</b>，回到信裡找找看，再選一次。";
+          }
+          checkQuizDone();
+        });
+        opts.appendChild(b);
+      });
+      block.appendChild(opts); block.appendChild(msg);
+      wrap.appendChild(block);
+    });
+  })();
+  function checkQuizDone(){
+    var n = quizState.filter(Boolean).length;
+    var fb = $("quiz-feedback");
+    if(n === QUIZ.length){
+      fb.className = "feedback show good";
+      fb.innerHTML = '<span class="score-line">三題全對！</span>　這封工作信你讀懂了。';
+      completeModule("read", "閱讀理解");
+    } else if(n > 0){
+      fb.className = "feedback show info";
+      fb.textContent = "目前答對 " + n + " / " + QUIZ.length + " 題，繼續。";
+    }
+  }
+
+  /* ---------- 寫 ---------- */
+  var writeState = WRITE_TASKS.map(function(){ return false; });
+  (function buildWrite(){
+    var wrap = $("write-list");
+    WRITE_TASKS.forEach(function(task, ti){
+      var block = document.createElement("div");
+      block.className = "write-q";
+      block.innerHTML =
+        "<h3>" + (ti+1) + ". " + esc(task.prompt) + ' <span class="pass-tag" hidden>✓ 已通過</span></h3>' +
+        '<p class="hint-text">可用單字（點了聽發音）：</p><div class="chips"></div>' +
+        '<label class="sr-only" for="write-input-' + ti + '">第 ' + (ti+1) + ' 題造句</label>' +
+        '<textarea id="write-input-' + ti + '" rows="2" placeholder="用英文寫出這句話…" autocomplete="off" autocapitalize="sentences" spellcheck="false"></textarea>' +
+        '<div class="btn-row">' +
+          '<button type="button" class="btn amber check-btn">檢查</button>' +
+          '<button type="button" class="btn ref-btn">看參考句</button>' +
+          '<button type="button" class="btn ref-play"></button>' +
+        '</div>' +
+        '<div class="feedback" aria-live="polite"></div>' +
+        '<div class="answer-box"><span class="en"><b>' + esc(task.reference) + '</b></span></div>';
+      var chips = block.querySelector(".chips");
+      task.hints.forEach(function(h){ chips.appendChild(vocabChip(h, "")); });
+      playBtn(block.querySelector(".ref-play"), "唸參考句", false);
+      block.querySelector(".ref-play").addEventListener("click", function(){ speak(task.reference, false); });
+      block.querySelector(".ref-btn").addEventListener("click", function(){
+        block.querySelector(".answer-box").classList.toggle("show");
+      });
+      block.querySelector(".check-btn").addEventListener("click", function(){
+        checkWrite(task, ti, block);
+      });
+      wrap.appendChild(block);
+    });
+  })();
+  function checkWrite(task, ti, block){
+    var text = block.querySelector("textarea").value.trim();
+    var fb = block.querySelector(".feedback");
+    if(!text){
+      fb.className = "feedback show info";
+      fb.textContent = "還沒寫喔。先用提示單字拼出一句，寫完再檢查。";
+      return;
+    }
+    var lower = " " + text.toLowerCase() + " ";
+    var missing = task.keywords.filter(function(k){
+      return lower.indexOf(k) === -1;
+    });
+    var capitalOK = /^[A-Z]/.test(text);
+    var punctOK = /[.!?]$/.test(text);
+    var items = [];
+    items.push({ pass: missing.length === 0,
+      text: missing.length === 0 ? "關鍵字齊全（" + task.keywords.join("、") + "）"
+                                  : "少了關鍵字：" + missing.join("、") + "，把提示單字用進句子裡" });
+    items.push({ pass: capitalOK,
+      text: capitalOK ? "句首有大寫" : "句首要大寫，第一個字母改成大寫" });
+    items.push({ pass: punctOK,
+      text: punctOK ? "句尾有標點" : "句尾要加標點（句號 . 或問號 ?）" });
+    var allPass = items.every(function(i){ return i.pass; });
+    fb.className = "feedback show " + (allPass ? "good" : "bad");
+    fb.innerHTML = '<span class="score-line">' + (allPass ? "這一題通過！" : "還差一點，照下面逐項修正：") + '</span>' +
+      '<ul class="check-list">' + items.map(function(i){
+        return '<li class="' + (i.pass ? "pass" : "fail") + '">' + esc(i.text) + '</li>';
+      }).join("") + '</ul>' +
+      (allPass ? "" : '<div style="margin-top:6px">卡住的話，點「看參考句」對照一下，再自己改。</div>');
+    writeState[ti] = allPass;
+    block.querySelector(".pass-tag").hidden = !allPass;
+    var passed = writeState.filter(Boolean).length;
+    if(passed >= 3) completeModule("write", "寫作造句");
+    else if(allPass) toast("寫作已通過 " + passed + " / " + WRITE_TASKS.length + " 題，再通過 " + (3 - passed) + " 題就完成今日寫作。");
+  }
+
+  /* ---------- 啟動 ---------- */
+  updateStorageNote();
+  renderProgress();
+  showView("today");
+  if(!ttsOK) toast("提醒：這個瀏覽器不支援語音朗讀，建議改用 Chrome 開啟。");
+})();
+</script>
+</body>
+</html>
